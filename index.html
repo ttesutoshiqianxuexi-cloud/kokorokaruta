@@ -1,0 +1,2173 @@
+
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>質問ゲーム</title>
+  <style>
+    :root { --bg:#0b0d12; --text:#e9eefc; --muted:#a9b4d0; --accent:#6ea8ff; --warn:#ffcf66; --danger:#ff7878; }
+    * { box-sizing:border-box; }
+    body{
+      margin:0; font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: radial-gradient(1200px 800px at 20% 10%, #1a2340 0%, var(--bg) 50%, #07080c 100%);
+      color:var(--text);
+    }
+    .wrap{ max-width:1100px; margin:0 auto; padding:22px; }
+    header{ display:flex; gap:12px; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; }
+    .title{ font-size:18px; font-weight:800; letter-spacing:.02em; }
+    .sub{ color:var(--muted); font-size:12px; }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;
+      padding:18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:999px; padding:8px 12px;
+      background: rgba(0,0,0,.25);
+      color:var(--muted);
+      font-size:12px;
+    }
+    .pill strong{ color:#cfe3ff; }
+
+    .grid2{ display:grid; grid-template-columns: 1fr; gap:12px; }
+    @media (min-width: 920px){ .grid2{ grid-template-columns: 1.2fr .8fr; } }
+
+    .progress{
+      width:100%; height:10px; border-radius:999px; background:rgba(255,255,255,.08);
+      overflow:hidden; border:1px solid rgba(255,255,255,.10);
+      margin:12px 0 10px;
+    }
+    .bar{ height:100%; width:0%; background: linear-gradient(90deg, var(--accent), #9ad2ff); }
+
+    .q{
+      font-size:18px; font-weight:800; line-height:1.5;
+      margin:8px 0 10px;
+      white-space: pre-wrap;
+    }
+
+    textarea{
+      width:100%;
+      min-height:160px;
+      resize:vertical;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.25);
+      color:var(--text);
+      padding:12px;
+      outline:none;
+      line-height:1.6;
+      font-size:14px;
+    }
+    textarea:focus{ border-color: rgba(110,168,255,.65); box-shadow: 0 0 0 3px rgba(110,168,255,.18); }
+
+    button{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.25);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:700;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:hover{ border-color: rgba(255,255,255,.22); }
+    button.primary{
+      background: linear-gradient(90deg, rgba(110,168,255,.85), rgba(154,210,255,.85));
+      color:#08101f; border-color: rgba(255,255,255,.18);
+    }
+    button.warn{ border-color: rgba(255,207,102,.45); color:#ffe3a8; }
+    button.danger{ border-color: rgba(255,120,120,.35); color:#ffd0d0; }
+    button:disabled{ opacity:.45; cursor:not-allowed; }
+
+    .btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    .small{ font-size:12px; color:var(--muted); line-height:1.6; }
+
+    .side{
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;
+      padding:14px;
+    }
+    .side h3{ margin:0 0 10px; font-size:14px; color:var(--muted); font-weight:800; }
+    .list{
+      max-height:420px; overflow:auto; padding-right:6px;
+      border-top:1px solid rgba(255,255,255,.08); margin-top:10px;
+    }
+    .item{
+      padding:10px 0;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      cursor:pointer;
+    }
+    .item .n{ color:var(--muted); font-size:11px; margin-bottom:4px; }
+    .item .t{ font-size:13px; line-height:1.4; white-space: pre-wrap; }
+    .item.active .t{ color:#cfe3ff; font-weight:800; }
+
+    .screen{ display:none; }
+    .screen.active{ display:block; }
+
+    input[type="text"], select{
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.25);
+      color:var(--text);
+      padding:10px 12px;
+      outline:none;
+      width:min(520px, 100%);
+    }
+    input[type="number"]{
+      width:84px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.25);
+      color:var(--text);
+      padding:6px 8px;
+      outline:none;
+    }
+    .block{
+      padding:12px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:14px;
+      background: rgba(0,0,0,.20);
+      margin-top:12px;
+    }
+    .block h4{ margin:0 0 8px; font-size:13px; color:#cfe3ff; }
+
+    .memberTag{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:7px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.25);
+      margin:6px 6px 0 0;
+      font-size:12px;
+      color:#cfe3ff;
+    }
+    .memberTag button{
+      padding:4px 8px; border-radius:10px; font-weight:800;
+      border-color: rgba(255,120,120,.35); color:#ffd0d0;
+    }
+
+    .drawOverlay{
+      position: fixed; inset:0;
+      background: rgba(0,0,0,.62);
+      display:none; align-items:center; justify-content:center;
+      padding:16px;
+      z-index: 1200;
+    }
+    .drawOverlay.active{ display:flex; }
+
+    .drawPanel{
+      width: min(980px, 100%);
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(20,24,38,.98), rgba(10,12,18,.98));
+      box-shadow: 0 20px 60px rgba(0,0,0,.55);
+      padding: 16px;
+    }
+
+    .drawHead{
+      display:flex; justify-content:space-between; align-items:flex-start;
+      gap:10px; flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+    .drawTitle{ font-weight:900; }
+    .drawHint{ color: var(--muted); font-size:12px; line-height:1.6; }
+
+    .singleCardWrap{
+      display:flex;
+      justify-content:center;
+      padding: 12px 0 6px;
+    }
+    .drawCard{
+      width: 240px;
+      height: 330px;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 14px 40px rgba(0,0,0,.45);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      background: transparent;
+    }
+    .drawCard::before{
+      content:"";
+      position:absolute; inset:10px;
+      border-radius:14px;
+      border:1px dashed rgba(255,255,255,.20);
+      pointer-events:none;
+      z-index:2;
+    }
+    .face{
+      position:absolute; inset:0;
+      border-radius:18px;
+      padding:14px;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .face.back{
+      background: radial-gradient(260px 220px at 30% 20%, rgba(110,168,255,.35), rgba(0,0,0,.25));
+      display:flex; align-items:center; justify-content:center;
+      font-weight:900; letter-spacing:.10em;
+      color: rgba(233,238,252,.90);
+      font-size:16px;
+      z-index:1;
+      opacity:1;
+      transform: scale(1);
+      text-transform: uppercase;
+    }
+    .face.front{
+      background: linear-gradient(180deg, rgba(154,210,255,.22), rgba(0,0,0,.22));
+      display:flex; flex-direction:column; gap:10px;
+      z-index:1;
+      opacity:0;
+      transform: translateY(8px);
+    }
+    .drawCard.revealed .face.back{
+      opacity:0;
+      transform: scale(.98);
+      pointer-events:none;
+    }
+    .drawCard.revealed .face.front{
+      opacity:1;
+      transform: translateY(0);
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      color:#cfe3ff;
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:12px;
+      font-weight:900;
+      width: fit-content;
+    }
+    .front .cardQuestion{
+      font-size:12px;
+      line-height:1.6;
+      white-space:pre-wrap;
+      color: rgba(233,238,252,.96);
+      overflow:auto;
+      max-height: 220px;
+      padding-right: 6px;
+    }
+
+    .muterow{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .muterow label{ color:var(--muted); font-size:12px; }
+    .note{ color:var(--muted); font-size:12px; line-height:1.6; margin-top:6px; }
+
+    .hl{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      padding:10px;
+      border-radius:12px;
+    }
+
+    .req{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-size:12px;
+      color:#ffd0d0;
+      border:1px solid rgba(255,120,120,.35);
+      padding:4px 8px;
+      border-radius:999px;
+      background: rgba(0,0,0,.18);
+      margin-left:8px;
+      font-weight:900;
+    }
+
+    .historyOverlay{
+      position: fixed; inset:0;
+      background: rgba(0,0,0,.68);
+      display:none; align-items:center; justify-content:center;
+      padding:16px;
+      z-index: 1300;
+    }
+    .historyOverlay.active{ display:flex; }
+
+    .historyPanel{
+      width: min(1040px, 100%);
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(20,24,38,.98), rgba(10,12,18,.98));
+      box-shadow: 0 20px 70px rgba(0,0,0,.60);
+      padding: 16px;
+      max-height: min(88vh, 880px);
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .historyHead{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .historyTitle{
+      font-weight:900;
+      font-size:15px;
+    }
+    .historyTools{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    }
+    .historyTools input[type="text"]{
+      width: min(420px, 100%);
+    }
+    .historyBanner{
+      display:none;
+      border:1px solid rgba(255,207,102,.45);
+      background: rgba(0,0,0,.20);
+      color:#ffe3a8;
+      border-radius:12px;
+      padding:10px;
+      font-size:12px;
+      line-height:1.6;
+      font-weight:900;
+    }
+    .historyList{
+      border-top:1px solid rgba(255,255,255,.10);
+      padding-top:10px;
+      overflow:auto;
+      flex:1;
+    }
+    .histItem{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      border-radius:14px;
+      padding:12px;
+      margin-bottom:10px;
+      cursor:pointer;
+    }
+    .histTop{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:8px;
+    }
+    .histMeta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .histMeta .tag{
+      display:inline-flex; align-items:center; gap:6px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.20);
+      border-radius:999px;
+      padding:6px 10px;
+      color:#cfe3ff;
+      font-weight:900;
+      font-size:12px;
+    }
+    .histMeta .tag.muted{ color:var(--muted); font-weight:800; }
+    .histBody{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    @media (min-width: 920px){
+      .histBody{ grid-template-columns: 1fr 1fr; }
+    }
+    .histBox{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      border-radius:12px;
+      padding:10px;
+    }
+    .histBox h5{
+      margin:0 0 6px;
+      font-size:12px;
+      color:#cfe3ff;
+      font-weight:900;
+    }
+    .histText{
+      white-space:pre-wrap;
+      font-size:12px;
+      line-height:1.6;
+      color: rgba(233,238,252,.96);
+      max-height: 220px;
+      overflow:auto;
+      padding-right:6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="title">質問ゲーム（ブラウザ版）</div>
+        <div class="sub">A) は「2回目以降の修正」は自動保存（保存ボタン不要）になりました</div>
+      </div>
+      <div class="row">
+        <label class="pill">
+          <input id="shuffleToggle" type="checkbox" />
+          シャッフル
+        </label>
+        <label class="pill">
+          <input id="listToggle" type="checkbox" checked />
+          一覧表示
+        </label>
+      </div>
+    </header>
+
+    <div id="startScreen" class="card screen active">
+      <div class="q">メンバーを入力して開始してください。</div>
+
+      <div class="block">
+        <h4>メンバー</h4>
+        <div class="row">
+          <input id="memberInput" type="text" placeholder="例）山田、佐藤、田中（カンマ/読点/改行区切りOK）" />
+          <button id="addMemberBtn" type="button" class="primary">追加</button>
+          <button id="clearMembersBtn" type="button" class="danger">全削除</button>
+        </div>
+        <div id="membersView"></div>
+      </div>
+
+      <div class="block">
+        <h4>【プレイヤー質問カード】設定</h4>
+        <div class="muterow">
+          <label class="pill" style="cursor:pointer;">
+            <input id="specialEnable" type="checkbox" checked />
+            使う
+          </label>
+
+          <label class="pill">
+            枚数
+            <input id="specialCount" type="number" min="0" max="60" value="15" />
+          </label>
+        </div>
+        <div class="note">※「使う」をOFFにすると、プレイヤー質問カードはデッキに入りません。</div>
+        <div style="margin-top:10px;">
+          <textarea id="specialText" style="min-height:140px;" spellcheck="false"></textarea>
+          <div class="note">※この文面がプレイヤー質問カードの「質問」として表示されます（A/Bの選択はカードをめくった後に行います）。</div>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button id="startBtn" type="button" class="primary">通常モードで開始</button>
+        <button id="resumeBtn" type="button">途中から再開</button>
+        <button id="resetBtn" type="button" class="danger">リセット（全削除）</button>
+      </div>
+    </div>
+
+    <div id="gameScreen" class="grid2 screen">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <div class="pill" id="counterPill">0 / 0</div>
+            <div class="pill" id="answeredPill">回答済み: 0</div>
+            <div class="pill" id="passedPill">パス: 0</div>
+            <div class="pill"><strong>回答者:</strong> <span id="memberNow">—</span></div>
+            <div class="pill" id="playerCardModePill" style="display:none;"><strong>プレイヤーカード:</strong> <span id="playerCardModeText">—</span></div>
+          </div>
+          <div class="row">
+            <button id="historyBtn" type="button" class="warn">履歴（確認）</button>
+          </div>
+        </div>
+
+        <div class="progress"><div class="bar" id="bar"></div></div>
+        <div class="q" id="questionText"></div>
+
+        <textarea id="answerBox" placeholder="ここに回答（記録）を入力してください（自由記述）"></textarea>
+
+        <div class="btns">
+          <button id="prevBtn" type="button">前へ</button>
+          <button id="nextBtn" type="button" class="primary">次へ</button>
+          <button id="skipBtn" type="button">未回答のまま進む</button>
+          <button id="passBtn" type="button" class="warn">パス（答えたくない）</button>
+          <button id="editPlayerCardBtn" type="button" class="warn" style="display:none;">入力/修正</button>
+          <button id="finishBtn" type="button">完了（結果へ）</button>
+        </div>
+        <div class="small" id="playerCardHelp" style="display:none;margin-top:6px;">
+          ※プレイヤー質問カードで A/B を選んだ場合、初回のみ必須項目の保存が完了するまでゲームに戻れません。<br>
+          ※A) は2回目以降「自動保存」で直接修正できます。
+        </div>
+      </div>
+
+      <div class="side" id="sidePanel">
+        <h3>質問一覧（クリックで移動）</h3>
+        <div class="list" id="qList"></div>
+      </div>
+    </div>
+
+    <div id="aEditScreen" class="card screen">
+      <div class="row" style="justify-content:space-between;">
+        <div class="q" style="margin:0;">A) 入力/修正（プレイヤー質問カード）</div>
+        <div class="row">
+          <button id="historyBtnA" type="button" class="warn">履歴（確認）</button>
+        </div>
+      </div>
+
+      <div class="hl">
+        <div class="small" id="aEditMeta"></div>
+        <div class="small" id="aAutoSaveMsg" style="margin-top:6px; color:#cfe3ff; font-weight:900;"></div>
+        <div class="small" id="aForceMsg" style="margin-top:6px; display:none; color:#ffe3a8; font-weight:900;">
+          初回は未保存のため、保存が完了するまでゲームに戻れません。必須項目を入力して「保存（初回確定）」を押してください。
+        </div>
+        <div class="small" id="aWarnMsg" style="margin-top:6px; display:none; color:#ffe3a8; font-weight:900;">
+          注意：必須項目が空欄です（この状態でも戻れますが、後で埋めることを推奨します）。
+        </div>
+      </div>
+
+      <div class="block">
+        <h4>誰に質問しましたか？ <span class="req">必須</span></h4>
+        <select id="aTargetSelect"></select>
+      </div>
+
+      <div class="block">
+        <h4>あなたが投げた質問（Aで実際に聞いた内容） <span class="req">必須</span></h4>
+        <textarea id="aAskedQuestion" placeholder="例）さっきの話で一番ひっかかった点は何？"></textarea>
+      </div>
+
+      <div class="block">
+        <h4>相手の回答メモ（要約でもOK） <span class="req">必須</span></h4>
+        <textarea id="aReceivedAnswer" placeholder="相手の回答をメモ（後で追記・修正できます）"></textarea>
+      </div>
+
+      <div class="block">
+        <h4>追記（補足・気づき・次に聞きたいこと 等）</h4>
+        <textarea id="aExtraNotes" placeholder="追記・修正メモ（任意）"></textarea>
+      </div>
+
+      <div class="btns">
+        <button id="aSaveBtn" type="button" class="primary">保存（初回確定）</button>
+        <button id="aBackBtn" type="button">戻る</button>
+      </div>
+      <div class="small">※初回保存後は、入力内容は自動保存されます（保存ボタンは不要）。</div>
+    </div>
+
+    <div id="bEditScreen" class="card screen">
+      <div class="row" style="justify-content:space-between;">
+        <div class="q" style="margin:0;">B) 入力/修正（プレイヤー質問カード）</div>
+        <div class="row">
+          <button id="historyBtnB" type="button" class="warn">履歴（確認）</button>
+        </div>
+      </div>
+
+      <div class="hl">
+        <div class="small" id="bEditMeta"></div>
+        <div class="small" id="bForceMsg" style="margin-top:6px; display:none; color:#ffe3a8; font-weight:900;">
+          未保存のため、保存が完了するまでゲームに戻れません。必須項目を入力して「保存」を押してください。
+        </div>
+      </div>
+
+      <div class="block">
+        <h4>誰に質問しましたか？ <span class="req">必須</span></h4>
+        <select id="bTargetSelect"></select>
+      </div>
+
+      <div class="block">
+        <h4>あなたが話したい質問（Bで実際に聞いた内容） <span class="req">必須</span></h4>
+        <textarea id="bAskedQuestion" placeholder="例）今の話題で、あなたが一番大事だと思う価値観は？"></textarea>
+      </div>
+
+      <div class="block">
+        <h4>相手の回答メモ（要約でもOK） <span class="req">必須</span></h4>
+        <textarea id="bReceivedAnswer" placeholder="相手の回答をメモ（後で追記・修正できます）"></textarea>
+      </div>
+
+      <div class="block">
+        <h4>追記（補足・気づき・次に聞きたいこと 等）</h4>
+        <textarea id="bExtraNotes" placeholder="追記・修正メモ（任意）"></textarea>
+      </div>
+
+      <div class="btns">
+        <button id="bSaveBtn" type="button" class="primary">保存</button>
+        <button id="bBackBtn" type="button">戻る</button>
+      </div>
+      <div class="small">※B) は従来通り「保存」ボタンで確定します。</div>
+    </div>
+
+    <div id="resultScreen" class="card screen">
+      <div class="row" style="justify-content:space-between;">
+        <div class="q" style="margin:0;">結果（回答一覧）</div>
+        <div class="row">
+          <button id="historyBtnR" type="button" class="warn">履歴（確認）</button>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button id="downloadBtn" type="button" class="primary">回答をダウンロード（.txt）</button>
+        <button id="downloadJsonBtn" type="button">回答をダウンロード（.json）</button>
+        <button id="pdfBtn" type="button" class="warn">PDFで出力（印刷）</button>
+        <button id="backToGameBtn" type="button">ゲームに戻る</button>
+        <button id="resetBtn2" type="button" class="danger">リセット（全削除）</button>
+      </div>
+      <pre id="resultText" style="white-space:pre-wrap;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;line-height:1.6;max-height:520px;overflow:auto;"></pre>
+    </div>
+  </div>
+
+  <div id="drawOverlay" class="drawOverlay" role="dialog" aria-modal="true">
+    <div class="drawPanel">
+      <div class="drawHead">
+        <div>
+          <div class="drawTitle" id="drawTitle">カードを開いて質問を表示します</div>
+          <div class="drawHint" id="drawHint">カードをクリックすると質問面が表示され、文字が書かれていく演出になります。</div>
+        </div>
+        <div class="row">
+          <button id="drawResetBtn" type="button">やり直す</button>
+          <button id="drawProceedBtn" type="button" class="primary" disabled>この質問で進む</button>
+        </div>
+      </div>
+
+      <div class="singleCardWrap">
+        <div id="drawSingleCard" class="drawCard" aria-label="質問カード">
+          <div class="face back" id="cardBackLabel">CARD</div>
+          <div class="face front">
+            <div id="cardBadge" class="badge">QUESTION</div>
+            <div id="drawQuestion" class="cardQuestion"></div>
+
+            <div id="playerChoiceBox" style="display:none; margin-top:6px;">
+              <div class="small" style="color:#cfe3ff;font-weight:900;margin-bottom:6px;">
+                このカードはプレイヤー質問カードです。A or B を選ぶと、それぞれ専用入力画面へ移動します。
+              </div>
+              <div class="row">
+                <button id="chooseABtn" type="button" class="primary">A) 誰か一人に質問する（入力画面へ）</button>
+                <button id="chooseBBtn" type="button">B) 好きなプレーヤーに質問する（入力画面へ）</button>
+              </div>
+              <div class="note">※初回は必須項目の保存が完了するまでゲームに戻れません。</div>
+            </div>
+
+            <div class="small">（もう一度クリックで全文表示）</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="small">※通常カードは「この質問で進む」を押すまで待機します。</div>
+    </div>
+  </div>
+
+  <div id="historyOverlay" class="historyOverlay" role="dialog" aria-modal="true">
+    <div class="historyPanel">
+      <div class="historyHead">
+        <div>
+          <div class="historyTitle">履歴（答えた質問・質問内容の確認）</div>
+          <div class="small">プレイヤー質問カード（A/B）は「誰に／何を聞いたか／回答メモ」も表示します。A) は編集画面で直接修正（自動保存）できます。</div>
+        </div>
+        <div class="historyTools">
+          <select id="historyFilter">
+            <option value="all">全て</option>
+            <option value="answered">回答のみ</option>
+            <option value="passed">パスのみ</option>
+            <option value="unanswered">未回答のみ</option>
+            <option value="special">プレイヤー質問カードのみ</option>
+          </select>
+          <input id="historySearch" type="text" placeholder="検索（質問内容 / 回答 / Aの入力内容 など）" />
+          <button id="historyCloseBtn" type="button" class="primary">閉じる</button>
+        </div>
+      </div>
+
+      <div id="historyBanner" class="historyBanner"></div>
+      <div id="historyList" class="historyList"></div>
+
+      <div class="small">※A/B入力の未保存中は「移動」は不可（閲覧のみ可）。</div>
+    </div>
+  </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = (id) => document.getElementById(id);
+  const on = (el, ev, fn) => { if(el) el.addEventListener(ev, fn); };
+
+  const DEFAULT_SPECIAL_TEXT =
+`【プレイヤー質問カード】
+次のどちらかを実行してください。
+
+A) プレーヤーの誰か一人に、ゲーム中の話について質問を一つだけする。
+B) あなたが話したい質問を、好きなプレーヤーにする。
+
+（誰に／何を聞くかも含めて自由に決めてください）`;
+
+  const baseQuestions = [
+    "競争社会についてどう思いますか?あなたの意見を聞かせて",
+    "思いがけない出来事や事故にあった時、自分はどうなると思う?",
+    "あなたにとって一番恐ろしいことは何ですか?",
+    "今まで嘘も方便としてついた嘘を教えてください\nなければついても良いと思う嘘を教えてください",
+    "自慢話をすることについてどう思う?",
+    "あなたが生きたいと思う理由は何ですか?",
+    "迷子になった時の話をしてください",
+    "テレビやインターネットを見て買い物をしたいと思ったことはありますか?",
+    "正しいことと間違っていることの判断はどうやってつけている?",
+    "最近ムカついたことを話してください",
+    "最近自分が満足できたり自慢できることを何かした?",
+    "あなたは何に対して神経質になりますか?\n食事?ファッション?匂い?言葉?それとも・・・",
+    "あなたの密かな野望を話してください",
+    "何か決断する時あなたは人に任せる方?それとも自分で決める方?",
+    "自分は不器用だと感じたことはありますか?それはどんな時?",
+    "人生があと1年しかなかったらどのように過ごしたい?",
+    "自分の生活をレベルアップするのにできることを一つ挙げてみよう",
+    "人との関係の中で信頼とはどんな意味がありますか?",
+    "暴力についてあなたはどう思いますか?",
+    "次の文章に当てはまる言葉を考えてみて\n私は・・・な時が一番寂しいです"
+  ];
+
+  const startScreen = $("startScreen");
+  const gameScreen = $("gameScreen");
+  const resultScreen = $("resultScreen");
+  const aEditScreen = $("aEditScreen");
+  const bEditScreen = $("bEditScreen");
+
+  const shuffleToggle = $("shuffleToggle");
+  const listToggle = $("listToggle");
+
+  const memberInput = $("memberInput");
+  const addMemberBtn = $("addMemberBtn");
+  const clearMembersBtn = $("clearMembersBtn");
+  const membersView = $("membersView");
+
+  const specialEnable = $("specialEnable");
+  const specialCountEl = $("specialCount");
+  const specialTextEl = $("specialText");
+
+  const startBtn = $("startBtn");
+  const resumeBtn = $("resumeBtn");
+  const resetBtn = $("resetBtn");
+  const resetBtn2 = $("resetBtn2");
+
+  const counterPill = $("counterPill");
+  const answeredPill = $("answeredPill");
+  const passedPill = $("passedPill");
+  const memberNow = $("memberNow");
+  const bar = $("bar");
+  const questionText = $("questionText");
+  const answerBox = $("answerBox");
+
+  const prevBtn = $("prevBtn");
+  const nextBtn = $("nextBtn");
+  const skipBtn = $("skipBtn");
+  const passBtn = $("passBtn");
+  const finishBtn = $("finishBtn");
+
+  const editPlayerCardBtn = $("editPlayerCardBtn");
+  const playerCardModePill = $("playerCardModePill");
+  const playerCardModeText = $("playerCardModeText");
+  const playerCardHelp = $("playerCardHelp");
+
+  const sidePanel = $("sidePanel");
+  const qList = $("qList");
+
+  const resultText = $("resultText");
+  const downloadBtn = $("downloadBtn");
+  const downloadJsonBtn = $("downloadJsonBtn");
+  const pdfBtn = $("pdfBtn");
+  const backToGameBtn = $("backToGameBtn");
+
+  const aEditMeta = $("aEditMeta");
+  const aAutoSaveMsg = $("aAutoSaveMsg");
+  const aForceMsg = $("aForceMsg");
+  const aWarnMsg = $("aWarnMsg");
+  const aTargetSelect = $("aTargetSelect");
+  const aAskedQuestion = $("aAskedQuestion");
+  const aReceivedAnswer = $("aReceivedAnswer");
+  const aExtraNotes = $("aExtraNotes");
+  const aSaveBtn = $("aSaveBtn");
+  const aBackBtn = $("aBackBtn");
+
+  const bEditMeta = $("bEditMeta");
+  const bForceMsg = $("bForceMsg");
+  const bTargetSelect = $("bTargetSelect");
+  const bAskedQuestion = $("bAskedQuestion");
+  const bReceivedAnswer = $("bReceivedAnswer");
+  const bExtraNotes = $("bExtraNotes");
+  const bSaveBtn = $("bSaveBtn");
+  const bBackBtn = $("bBackBtn");
+
+  const historyOverlay = $("historyOverlay");
+  const historyBtn = $("historyBtn");
+  const historyBtnA = $("historyBtnA");
+  const historyBtnB = $("historyBtnB");
+  const historyBtnR = $("historyBtnR");
+  const historyCloseBtn = $("historyCloseBtn");
+  const historyFilter = $("historyFilter");
+  const historySearch = $("historySearch");
+  const historyList = $("historyList");
+  const historyBanner = $("historyBanner");
+
+  const drawOverlay = $("drawOverlay");
+  const drawSingleCard = $("drawSingleCard");
+  const drawQuestion = $("drawQuestion");
+  const drawResetBtn = $("drawResetBtn");
+  const drawProceedBtn = $("drawProceedBtn");
+  const drawTitle = $("drawTitle");
+  const drawHint = $("drawHint");
+  const cardBackLabel = $("cardBackLabel");
+  const cardBadge = $("cardBadge");
+  const playerChoiceBox = $("playerChoiceBox");
+  const chooseABtn = $("chooseABtn");
+  const chooseBBtn = $("chooseBBtn");
+
+  const STORAGE_KEY = "shitsumon_game_v16_A_direct_edit_autosave";
+  const loadState = () => { try { const r = localStorage.getItem(STORAGE_KEY); return r ? JSON.parse(r) : null; } catch(e){ return null; } };
+  const saveState = (s) => localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  const clearState = () => localStorage.removeItem(STORAGE_KEY);
+
+  const nowStamp = () => {
+    const d = new Date(); const pad = n => String(n).padStart(2,"0");
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+  };
+  const shuffleArray = (arr) => {
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  };
+  const uniqCleanNames = (input) => {
+    const parts = input.split(/[,\n、]/g).map(s => s.trim()).filter(Boolean);
+    const seen = new Set(); const out = [];
+    for(const p of parts){ if(!seen.has(p)){ seen.add(p); out.push(p); } }
+    return out;
+  };
+  const escapeHtml = (str) => (str ?? "").replace(/[&<>"']/g, (m)=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
+  }[m]));
+  const norm = (s) => String(s ?? "").toLowerCase();
+
+  let currentScreenId = "start";
+  const showScreen = (which) => {
+    [startScreen, gameScreen, resultScreen, aEditScreen, bEditScreen].forEach(el => el && el.classList.remove("active"));
+    which && which.classList.add("active");
+    currentScreenId =
+      which === startScreen ? "start" :
+      which === gameScreen ? "game" :
+      which === resultScreen ? "result" :
+      which === aEditScreen ? "aEdit" :
+      which === bEditScreen ? "bEdit" : "unknown";
+  };
+
+  // ====== 編集後にどの画面へ戻るか ======
+  let returnAfterEdit = "game"; // "game" | "result"
+  const setReturnAfterEdit = (screenId) => { returnAfterEdit = (screenId === "result") ? "result" : "game"; };
+
+  // ========= メンバー =========
+  let startMembers = [];
+  function renderMembers(){
+    membersView.innerHTML = "";
+    if(startMembers.length === 0){
+      membersView.innerHTML = `<div class="small">（まだメンバーがいません。1人以上追加してください）</div>`;
+      return;
+    }
+    const wrap = document.createElement("div");
+    startMembers.forEach((name, idx) => {
+      const tag = document.createElement("span");
+      tag.className = "memberTag";
+      tag.innerHTML = `<strong>${idx+1}.</strong> ${escapeHtml(name)} `;
+      const del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "×";
+      del.addEventListener("click", () => {
+        startMembers = startMembers.filter((_,i)=>i!==idx);
+        renderMembers();
+      });
+      tag.appendChild(del);
+      wrap.appendChild(tag);
+    });
+    membersView.appendChild(wrap);
+  }
+
+  on(addMemberBtn, "click", () => {
+    const input = (memberInput.value || "").trim();
+    if(!input) return;
+    const add = uniqCleanNames(input);
+    const merged = [...startMembers, ...add];
+    startMembers = uniqCleanNames(merged.join(","));
+    memberInput.value = "";
+    renderMembers();
+  });
+  on(memberInput, "keydown", (e) => {
+    if(e.key === "Enter"){ e.preventDefault(); addMemberBtn.click(); }
+  });
+  on(clearMembersBtn, "click", () => {
+    if(!confirm("メンバーを全削除します。よろしいですか？")) return;
+    startMembers = [];
+    renderMembers();
+  });
+
+  // ========= 【プレイヤー質問カード】UI 初期化 =========
+  specialTextEl.value = DEFAULT_SPECIAL_TEXT;
+  const syncSpecialUIEnabled = () => {
+    const en = !!specialEnable.checked;
+    specialCountEl.disabled = !en;
+    specialTextEl.disabled = !en;
+  };
+  on(specialEnable, "change", syncSpecialUIEnabled);
+  syncSpecialUIEnabled();
+
+  const readSpecialConfigFromUI = () => {
+    const enabled = !!specialEnable.checked;
+    let count = parseInt(specialCountEl.value, 10);
+    if(Number.isNaN(count)) count = 0;
+    count = Math.max(0, Math.min(60, count));
+    const text = (specialTextEl.value || "").trim() || DEFAULT_SPECIAL_TEXT;
+    return { enabled, count, text };
+  };
+
+  const buildSessionQuestions = (specialCfg) => {
+    const questions = baseQuestions.slice();
+    if(!specialCfg.enabled || specialCfg.count <= 0) return questions;
+    for(let i=1;i<=specialCfg.count;i++){
+      questions.push(`${specialCfg.text}\n（カード ${i}/${specialCfg.count}）`);
+    }
+    return questions;
+  };
+
+  const buildNormalOrder = ({ baseCount, specialCount, memberCount, shuffleBase }) => {
+    const totalTurns = baseCount + specialCount;
+    const baseQids = [...Array(baseCount)].map((_,i)=>i);
+    const specialQids = [...Array(specialCount)].map((_,i)=>baseCount+i);
+
+    const baseDeck = shuffleBase ? shuffleArray(baseQids) : baseQids.slice();
+    const specialDeck = shuffleArray(specialQids);
+
+    if(specialCount === 0) return baseDeck;
+
+    const round2Start = Math.min(memberCount, totalTurns);
+    const round3End = Math.min((3 * memberCount) - 1, totalTurns - 1);
+
+    let candidatePositions = [];
+    for(let p = round2Start; p < totalTurns; p++) candidatePositions.push(p);
+    if(candidatePositions.length < specialCount){
+      candidatePositions = [];
+      for(let p = 0; p < totalTurns; p++) candidatePositions.push(p);
+    }
+
+    const shuffledCandidates = shuffleArray(candidatePositions);
+    let specialPositions = shuffledCandidates.slice(0, specialCount);
+
+    if(round2Start <= round3End){
+      const hasInWindow = specialPositions.some(p => p >= round2Start && p <= round3End);
+      if(!hasInWindow){
+        const forcedPos = round2Start + Math.floor(Math.random() * (round3End - round2Start + 1));
+        let replaced = false;
+        for(let i=0;i<specialPositions.length;i++){
+          const p = specialPositions[i];
+          if(p < round2Start || p > round3End){
+            specialPositions[i] = forcedPos;
+            replaced = true;
+            break;
+          }
+        }
+        if(!replaced) specialPositions[0] = forcedPos;
+      }
+    }
+
+    specialPositions = [...new Set(specialPositions)];
+    if(specialPositions.length < specialCount){
+      const used = new Set(specialPositions);
+      for(const p of shuffledCandidates){
+        if(!used.has(p)){
+          specialPositions.push(p);
+          used.add(p);
+          if(specialPositions.length === specialCount) break;
+        }
+      }
+    }
+    specialPositions.sort((a,b)=>a-b);
+
+    const specialSet = new Set(specialPositions);
+    const order = [];
+    let bi = 0, si = 0;
+    for(let pos=0; pos<totalTurns; pos++){
+      if(specialSet.has(pos)) order.push(specialDeck[si++]);
+      else order.push(baseDeck[bi++]);
+    }
+    return order;
+  };
+
+  // ========= ゲーム状態 =========
+  let state = null;
+
+  const answeredCount = () => state ? Object.values(state.status).filter(v => v === "answered").length : 0;
+  const passedCount = () => state ? Object.values(state.status).filter(v => v === "passed").length : 0;
+
+  const getCurrentQuestion = () => {
+    const qid = state.order[state.index];
+    return { qid, text: state.questions[qid] };
+  };
+
+  const isSpecialQid = (qid) => state && state.meta && state.meta.baseCount != null && qid >= state.meta.baseCount;
+
+  const ensureTurnMember = (pos) => {
+    if(state.turnMember[pos] != null) return state.turnMember[pos];
+    if(!state.members || state.members.length === 0){
+      state.turnMember[pos] = -1;
+      saveState(state);
+      return -1;
+    }
+    if(pos === 0){
+      state.turnMember[0] = 0;
+      saveState(state);
+      return 0;
+    }
+    const prev = state.turnMember[pos-1] ?? 0;
+    state.turnMember[pos] = (prev + 1) % state.members.length;
+    saveState(state);
+    return state.turnMember[pos];
+  };
+
+  const lockUI = (lock) => {
+    answerBox.disabled = lock;
+    prevBtn.disabled = lock || (state.index <= 0);
+    nextBtn.disabled = lock || (state.index >= state.order.length - 1);
+    skipBtn.disabled = lock;
+    passBtn.disabled = lock;
+    finishBtn.disabled = lock;
+    editPlayerCardBtn.disabled = lock;
+  };
+
+  const persistAnswerFromBox = () => {
+    const { qid } = getCurrentQuestion();
+    const v = (answerBox.value ?? "");
+    state.answers[qid] = v;
+    const trimmed = v.trim();
+    if(trimmed.length > 0){
+      const isPurePassMarker = trimmed.startsWith("パス：") && trimmed.length <= 30;
+      state.status[qid] = isPurePassMarker ? "passed" : "answered";
+    }else{
+      delete state.status[qid];
+    }
+    saveState(state);
+  };
+
+  const findFirstIncompleteIndex = () => {
+    for(let i=0;i<state.order.length;i++){
+      const qid = state.order[i];
+      const st = state.status[qid];
+      if(st !== "answered") return i;
+    }
+    return -1;
+  };
+
+  const getPlayerCardMode = (qid) => (state.playerCardMode?.[qid] ?? null);
+  const setPlayerCardMode = (qid, mode) => {
+    state.playerCardMode = state.playerCardMode || {};
+    state.playerCardMode[qid] = mode;
+    saveState(state);
+  };
+
+  const isPendingSave = (qid) => !!(state.playerCardPending?.[qid]);
+  const setPendingSave = (qid, pending) => {
+    state.playerCardPending = state.playerCardPending || {};
+    if(pending) state.playerCardPending[qid] = true;
+    else delete state.playerCardPending[qid];
+    saveState(state);
+  };
+
+  const isACompleteObj = (obj) => {
+    if(!obj) return false;
+    return !!(String(obj.targetMember||"").trim() && String(obj.askedQuestion||"").trim() && String(obj.receivedAnswer||"").trim());
+  };
+  const isBCompleteObj = (obj) => {
+    if(!obj) return false;
+    return !!(String(obj.targetMember||"").trim() && String(obj.askedQuestion||"").trim() && String(obj.receivedAnswer||"").trim());
+  };
+
+  const getAData = (qid) => (state.playerCardA?.[qid] ?? null);
+  const ensureAData = (qid) => {
+    state.playerCardA = state.playerCardA || {};
+    if(!state.playerCardA[qid]){
+      state.playerCardA[qid] = {
+        targetMember: "",
+        askedQuestion: "",
+        receivedAnswer: "",
+        extraNotes: "",
+        updatedAt: new Date().toISOString()
+      };
+    }
+    return state.playerCardA[qid];
+  };
+  const updateAData = (qid, patch) => {
+    const d = ensureAData(qid);
+    Object.assign(d, patch, { updatedAt: new Date().toISOString() });
+    state.playerCardA[qid] = d;
+    saveState(state);
+  };
+
+  const getBData = (qid) => (state.playerCardB?.[qid] ?? null);
+  const ensureBData = (qid) => {
+    state.playerCardB = state.playerCardB || {};
+    if(!state.playerCardB[qid]){
+      state.playerCardB[qid] = {
+        targetMember: "",
+        askedQuestion: "",
+        receivedAnswer: "",
+        extraNotes: "",
+        updatedAt: new Date().toISOString()
+      };
+    }
+    return state.playerCardB[qid];
+  };
+  const updateBData = (qid, patch) => {
+    const d = ensureBData(qid);
+    Object.assign(d, patch, { updatedAt: new Date().toISOString() });
+    state.playerCardB[qid] = d;
+    saveState(state);
+  };
+
+  const upsertCardSummary = (qid, mode) => {
+    const base = `プレイヤー質問カード（${mode}）を実行`;
+    const stamp = `${mode}入力更新: ${new Date().toLocaleString("ja-JP")}`;
+    const prev = String(state.answers[qid] ?? "");
+    const cleaned = prev
+      .split("\n")
+      .filter(line => !line.startsWith("A入力更新:") && !line.startsWith("B入力更新:") && line.trim() !== base.trim())
+      .join("\n")
+      .trim();
+    state.answers[qid] = cleaned ? `${base}\n${cleaned}\n${stamp}` : `${base}\n${stamp}`;
+    state.status[qid] = "answered";
+    saveState(state);
+  };
+
+  const guardPendingBeforeLeave = () => {
+    const { qid } = getCurrentQuestion();
+    if(!isSpecialQid(qid)) return false;
+    const mode = getPlayerCardMode(qid);
+    if(mode !== "A" && mode !== "B") return false;
+    if(!isPendingSave(qid)) return false;
+
+    const ok = (mode === "A") ? isACompleteObj(getAData(qid)) : isBCompleteObj(getBData(qid));
+    if(ok){
+      setPendingSave(qid, false);
+      return false;
+    }
+
+    alert("プレイヤー質問カードは未保存のため、必須項目の保存が完了するまで移動できません。入力画面へ戻ります。");
+    if(mode === "A") openAEditForQid(qid, "game");
+    else openBEditForQid(qid, "game");
+    return true;
+  };
+
+  const buildResultText = () => {
+    const lines = [];
+    lines.push(`質問ゲーム 回答一覧`);
+    lines.push(`作成: ${state.createdAt}`);
+    lines.push(`プレイヤー質問カード: ${state.meta.special.enabled ? "ON" : "OFF"}（${state.meta.special.count}枚）`);
+    lines.push(`----------------------------------------`);
+    state.order.forEach((qid, pos) => {
+      const q = state.questions[qid];
+      const st = state.status[qid] || "未";
+      const a = (state.answers[qid] ?? "").trim();
+      const mem = state.members[state.turnMember[pos] ?? 0] ?? "—";
+      const specialMark = isSpecialQid(qid) ? "🎴 " : "";
+      const mode = isSpecialQid(qid) ? (getPlayerCardMode(qid) || "未選択") : null;
+
+      lines.push(`【Q${pos+1}】${specialMark}${q}`);
+      lines.push(`【回答者】${mem}`);
+      if(mode) lines.push(`【プレイヤーカード】${mode}${isPendingSave(qid) ? "（未保存）" : ""}`);
+      lines.push(`【状態】${st === "answered" ? "回答" : (st === "passed" ? "パス" : "未回答")}`);
+      lines.push(`【A${pos+1}】${a ? a : "（空欄）"}`);
+
+      if(isSpecialQid(qid) && getPlayerCardMode(qid) === "A"){
+        const ad = getAData(qid);
+        lines.push(`--- A) 入力内容 ---`);
+        lines.push(`対象: ${ad?.targetMember || "（未設定）"}`);
+        lines.push(`質問: ${ad?.askedQuestion || "（未記入）"}`);
+        lines.push(`回答: ${ad?.receivedAnswer || "（未記入）"}`);
+        lines.push(`追記: ${ad?.extraNotes || "（未記入）"}`);
+      }
+      if(isSpecialQid(qid) && getPlayerCardMode(qid) === "B"){
+        const bd = getBData(qid);
+        lines.push(`--- B) 入力内容 ---`);
+        lines.push(`対象: ${bd?.targetMember || "（未設定）"}`);
+        lines.push(`質問: ${bd?.askedQuestion || "（未記入）"}`);
+        lines.push(`回答: ${bd?.receivedAnswer || "（未記入）"}`);
+        lines.push(`追記: ${bd?.extraNotes || "（未記入）"}`);
+      }
+
+      lines.push(``);
+    });
+    return lines.join("\n");
+  };
+
+  const downloadText = (filename, text) => {
+    const blob = new Blob([text], {type:"text/plain;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportPdfByPrint = () => {
+    const title = "質問ゲーム 結果";
+    const text = buildResultText();
+    const html =
+`<!doctype html><html lang="ja"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>${title}</title>
+<style>@page{size:A4;margin:14mm}body{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",sans-serif;color:#111}
+h1{font-size:16px;margin:0 0 8px}.meta{font-size:11px;color:#333;margin:0 0 10px;line-height:1.5}
+pre{white-space:pre-wrap;font-size:11px;line-height:1.55;border:1px solid #ccc;padding:10px;border-radius:8px}</style></head><body>
+<h1>${title}</h1><div class="meta">出力日時: ${new Date().toLocaleString("ja-JP")}<br/>メンバー: ${escapeHtml(state.members.join(", "))}<br/>プレイヤー質問カード: ${state.meta.special.enabled ? "ON" : "OFF"}（${state.meta.special.count}枚）</div>
+<pre>${escapeHtml(text)}</pre></body></html>`;
+    const w = window.open("", "_blank");
+    if(!w){ alert("ポップアップがブロックされました。"); return; }
+    w.document.open(); w.document.write(html); w.document.close(); w.focus();
+    setTimeout(() => w.print(), 250);
+  };
+
+  // ====== カード演出 ======
+  let lastDrawShownPos = null;
+  let typingTimer = null;
+  let typingDone = false;
+  let fullTextCache = "";
+  let currentIsSpecial = false;
+
+  const stopTyping = () => {
+    if(typingTimer){ clearInterval(typingTimer); typingTimer = null; }
+  };
+
+  const typeWriter = (el, text, speed=18) => {
+    stopTyping();
+    typingDone = false;
+    el.textContent = "";
+    let i = 0;
+    typingTimer = setInterval(() => {
+      i++;
+      el.textContent = text.slice(0, i);
+      if(i >= text.length){
+        stopTyping();
+        typingDone = true;
+      }
+    }, speed);
+  };
+
+  const applyCardLabels = (isSpecial) => {
+    if(isSpecial){
+      cardBackLabel.textContent = "PLAYER";
+      cardBadge.textContent = "PLAYER CARD";
+      drawTitle.textContent = "プレイヤー質問カードを開きます";
+      drawHint.textContent = "カードをクリックして内容を表示し、A/Bを選択してください（選択後、専用入力画面へ移動）。";
+    }else{
+      cardBackLabel.textContent = "CARD";
+      cardBadge.textContent = "QUESTION";
+      drawTitle.textContent = "カードを開いて質問を表示します";
+      drawHint.textContent = "カードをクリックすると質問面が表示され、文字が書かれていく演出になります。";
+    }
+  };
+
+  const enforcePendingOnCurrent = () => {
+    const { qid } = getCurrentQuestion();
+    if(!isSpecialQid(qid)) return false;
+    const mode = getPlayerCardMode(qid);
+    if(mode !== "A" && mode !== "B") return false;
+    if(!isPendingSave(qid)) return false;
+
+    const ok = (mode === "A") ? isACompleteObj(getAData(qid)) : isBCompleteObj(getBData(qid));
+    if(ok){
+      setPendingSave(qid, false);
+      return false;
+    }
+
+    if(drawOverlay.classList.contains("active")) drawOverlay.classList.remove("active");
+    stopTyping();
+    if(mode === "A") openAEditForQid(qid, "game");
+    else openBEditForQid(qid, "game");
+    return true;
+  };
+
+  const openDrawOverlayForCurrent = () => {
+    if(!state) return;
+
+    if(enforcePendingOnCurrent()) return;
+    if(drawOverlay.classList.contains("active")) return;
+    if(lastDrawShownPos === state.index) return;
+
+    lockUI(true);
+    questionText.textContent = "";
+    answerBox.value = "";
+
+    drawSingleCard.classList.remove("revealed");
+    drawQuestion.textContent = "";
+    drawProceedBtn.disabled = true;
+    typingDone = false;
+
+    const { qid, text } = getCurrentQuestion();
+    currentIsSpecial = isSpecialQid(qid);
+    applyCardLabels(currentIsSpecial);
+
+    playerChoiceBox.style.display = "none";
+    fullTextCache = text;
+
+    drawOverlay.classList.add("active");
+  };
+
+  const revealCardAndType = () => {
+    drawSingleCard.classList.add("revealed");
+    typeWriter(drawQuestion, fullTextCache, 14);
+
+    if(currentIsSpecial){
+      playerChoiceBox.style.display = "block";
+      drawProceedBtn.disabled = true;
+    }else{
+      drawProceedBtn.disabled = false;
+    }
+  };
+
+  on(drawSingleCard, "click", () => {
+    if(!drawSingleCard.classList.contains("revealed")){
+      revealCardAndType();
+      return;
+    }
+    if(!typingDone){
+      stopTyping();
+      drawQuestion.textContent = fullTextCache;
+      typingDone = true;
+    }
+  });
+
+  on(drawResetBtn, "click", () => {
+    stopTyping();
+    typingDone = false;
+    drawSingleCard.classList.remove("revealed");
+    drawQuestion.textContent = "";
+    drawProceedBtn.disabled = true;
+    playerChoiceBox.style.display = "none";
+  });
+
+  const setGameQuestionUIForCurrent = () => {
+    const { qid, text } = getCurrentQuestion();
+    const prefix = isSpecialQid(qid) ? "🎴 " : "";
+    questionText.textContent = prefix + text;
+    answerBox.value = state.answers[qid] ?? "";
+    lastDrawShownPos = state.index;
+    lockUI(false);
+    renderSideList();
+    renderHeader();
+  };
+
+  const applyPlayerChoiceAndJump = (mode) => {
+    const { qid } = getCurrentQuestion();
+    setPlayerCardMode(qid, mode);
+    setPendingSave(qid, true);
+
+    if(mode === "A"){
+      ensureAData(qid);
+      if(!(state.answers[qid] ?? "").trim()) state.answers[qid] = "プレイヤー質問カード（A）を実行";
+      state.status[qid] = "answered";
+      saveState(state);
+
+      stopTyping();
+      drawOverlay.classList.remove("active");
+      setGameQuestionUIForCurrent();
+      openAEditForQid(qid, "game");
+
+    }else{
+      ensureBData(qid);
+      if(!(state.answers[qid] ?? "").trim()) state.answers[qid] = "プレイヤー質問カード（B）を実行";
+      state.status[qid] = "answered";
+      saveState(state);
+
+      stopTyping();
+      drawOverlay.classList.remove("active");
+      setGameQuestionUIForCurrent();
+      openBEditForQid(qid, "game");
+    }
+  };
+
+  on(chooseABtn, "click", () => applyPlayerChoiceAndJump("A"));
+  on(chooseBBtn, "click", () => applyPlayerChoiceAndJump("B"));
+
+  on(drawProceedBtn, "click", () => {
+    stopTyping();
+    drawOverlay.classList.remove("active");
+    setGameQuestionUIForCurrent();
+  });
+
+  const renderHeader = () => {
+    const total = state.order.length;
+    counterPill.textContent = `${state.index+1} / ${total}`;
+    answeredPill.textContent = `回答済み: ${answeredCount()}`;
+    passedPill.textContent = `パス: ${passedCount()}`;
+    bar.style.width = `${Math.round(((state.index+1)/total)*100)}%`;
+    const mi = ensureTurnMember(state.index);
+    memberNow.textContent = state.members[mi] ?? "—";
+    sidePanel.style.display = listToggle.checked ? "block" : "none";
+
+    const { qid } = getCurrentQuestion();
+    const special = isSpecialQid(qid);
+    const mode = special ? getPlayerCardMode(qid) : null;
+
+    if(special){
+      playerCardModePill.style.display = "inline-flex";
+      const pending = isPendingSave(qid) ? "（未保存）" : "";
+      playerCardModeText.textContent = (mode || "未選択") + pending;
+    }else{
+      playerCardModePill.style.display = "none";
+    }
+
+    if(special && (mode === "A" || mode === "B")){
+      editPlayerCardBtn.style.display = "inline-block";
+      editPlayerCardBtn.textContent = mode === "A" ? "A) 入力/修正" : "B) 入力/修正";
+      playerCardHelp.style.display = "block";
+    }else{
+      editPlayerCardBtn.style.display = "none";
+      playerCardHelp.style.display = "none";
+    }
+  };
+
+  const renderSideList = () => {
+    qList.innerHTML = "";
+    state.order.forEach((qid, idx) => {
+      const item = document.createElement("div");
+      item.className = "item" + (idx === state.index ? " active" : "");
+      const st = state.status[qid];
+      const mark = st === "answered" ? "✅" : (st === "passed" ? "⏭" : "□");
+
+      let specialMark = "";
+      if(isSpecialQid(qid)){
+        const mode = getPlayerCardMode(qid);
+        const pend = isPendingSave(qid) ? "（未保存）" : "";
+        if(mode === "A") specialMark = "🎴A" + pend + " ";
+        else if(mode === "B") specialMark = "🎴B" + pend + " ";
+        else specialMark = "🎴 ";
+      }
+
+      item.innerHTML = `<div class="n">${mark} Q${idx+1}</div><div class="t">${escapeHtml(specialMark + state.questions[qid])}</div>`;
+      item.addEventListener("click", () => {
+        if(guardPendingBeforeLeave()) return;
+        persistAnswerFromBox();
+        state.index = idx;
+        saveState(state);
+        lastDrawShownPos = null;
+        renderHeader();
+        openDrawOverlayForCurrent();
+      });
+      qList.appendChild(item);
+    });
+  };
+
+  const render = () => {
+    renderHeader();
+    renderSideList();
+    openDrawOverlayForCurrent();
+  };
+
+  const initNewState = () => {
+    const members = startMembers.slice();
+    if(members.length === 0){
+      alert("メンバーを1人以上追加してください。");
+      return null;
+    }
+
+    const specialCfg = readSpecialConfigFromUI();
+    const questions = buildSessionQuestions(specialCfg);
+
+    const baseCount = baseQuestions.length;
+    const specialCount = (specialCfg.enabled ? specialCfg.count : 0);
+
+    const order = buildNormalOrder({
+      baseCount,
+      specialCount,
+      memberCount: members.length,
+      shuffleBase: !!shuffleToggle.checked
+    });
+
+    state = {
+      version: 16,
+      createdAt: new Date().toISOString(),
+      shuffle: !!shuffleToggle.checked,
+      list: listToggle.checked !== false,
+      members,
+      questions,
+      order,
+      index: 0,
+      answers: {},
+      status: {},
+      turnMember: {},
+      meta: {
+        baseCount,
+        special: { enabled: !!specialCfg.enabled, count: specialCount, text: specialCfg.text }
+      },
+      playerCardMode: {},
+      playerCardA: {},
+      playerCardB: {},
+      playerCardPending: {}
+    };
+    saveState(state);
+    return state;
+  };
+
+  // ========= A/B 編集画面 =========
+  let editQid = null;
+
+  const fillTargetSelect = (selectEl) => {
+    selectEl.innerHTML = "";
+    const opt0 = document.createElement("option");
+    opt0.value = "";
+    opt0.textContent = "（選択してください）";
+    selectEl.appendChild(opt0);
+    (state?.members || []).forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m;
+      opt.textContent = m;
+      selectEl.appendChild(opt);
+    });
+  };
+
+  // ★Aの自動保存（2回目以降の直接修正）
+  let autoSaveTimerA = null;
+  const clearAutoSaveTimerA = () => { if(autoSaveTimerA){ clearTimeout(autoSaveTimerA); autoSaveTimerA = null; } };
+
+  const showAValidityWarn = () => {
+    if(editQid == null) return;
+    const tmp = {
+      targetMember: aTargetSelect.value.trim(),
+      askedQuestion: (aAskedQuestion.value||"").trim(),
+      receivedAnswer: (aReceivedAnswer.value||"").trim()
+    };
+    const ok = !!(tmp.targetMember && tmp.askedQuestion && tmp.receivedAnswer);
+    aWarnMsg.style.display = ok ? "none" : "block";
+  };
+
+  const scheduleAutoSaveA = () => {
+    if(editQid == null) return;
+
+    // 初回強制入力（未保存）中は自動保存しない（保存ボタンで確定）
+    if(isPendingSave(editQid) && !isACompleteObj(getAData(editQid))) {
+      aAutoSaveMsg.textContent = "初回は「保存（初回確定）」が必要です。";
+      showAValidityWarn();
+      return;
+    }
+
+    // 2回目以降：自動保存で直接修正
+    aAutoSaveMsg.textContent = "自動保存：ON（入力すると自動で保存されます）";
+    showAValidityWarn();
+
+    clearAutoSaveTimerA();
+    autoSaveTimerA = setTimeout(() => {
+      updateAData(editQid, {
+        targetMember: aTargetSelect.value,
+        askedQuestion: aAskedQuestion.value,
+        receivedAnswer: aReceivedAnswer.value,
+        extraNotes: aExtraNotes.value || ""
+      });
+      // 要約も更新（後から修正しても履歴/結果に反映）
+      upsertCardSummary(editQid, "A");
+
+      const d = getAData(editQid);
+      aEditMeta.textContent = aEditMeta.textContent.replace(/最終更新: .*$/, `最終更新: ${d?.updatedAt ? new Date(d.updatedAt).toLocaleString("ja-JP") : "—"}`);
+      aAutoSaveMsg.textContent = `自動保存しました（${new Date().toLocaleTimeString("ja-JP")}）`;
+      setTimeout(() => {
+        if(currentScreenId === "aEdit") aAutoSaveMsg.textContent = "自動保存：ON（入力すると自動で保存されます）";
+      }, 1400);
+    }, 450);
+  };
+
+  const openAEditForQid = (qid, returnTo = "game") => {
+    editQid = qid;
+    setReturnAfterEdit(returnTo);
+
+    if(getPlayerCardMode(qid) !== "A"){
+      alert("このカードは A) が選択されていません。");
+      return;
+    }
+
+    fillTargetSelect(aTargetSelect);
+    const ad = ensureAData(qid);
+    const pos = state.order.indexOf(qid);
+    const labelQ = (pos >= 0) ? `Q${pos+1}` : `Q?`;
+    aEditMeta.textContent = `${labelQ} / プレイヤー質問カード（A）  最終更新: ${ad.updatedAt ? new Date(ad.updatedAt).toLocaleString("ja-JP") : "—"}`;
+
+    // ★履歴から選んだ際もここで必ず反映される（asked/received）
+    aTargetSelect.value = ad.targetMember || "";
+    aAskedQuestion.value = ad.askedQuestion || "";
+    aReceivedAnswer.value = ad.receivedAnswer || "";
+    aExtraNotes.value = ad.extraNotes || "";
+
+    const pending = isPendingSave(qid) && !isACompleteObj(getAData(qid));
+    aForceMsg.style.display = pending ? "block" : "none";
+    aBackBtn.disabled = pending;
+
+    aSaveBtn.style.display = pending ? "inline-block" : "none";
+    aAutoSaveMsg.textContent = pending ? "初回は「保存（初回確定）」が必要です。" : "自動保存：ON（入力すると自動で保存されます）";
+    aWarnMsg.style.display = "none";
+    showAValidityWarn();
+
+    showScreen(aEditScreen);
+  };
+
+  const openBEditForQid = (qid, returnTo = "game") => {
+    editQid = qid;
+    setReturnAfterEdit(returnTo);
+
+    if(getPlayerCardMode(qid) !== "B"){
+      alert("このカードは B) が選択されていません。");
+      return;
+    }
+    fillTargetSelect(bTargetSelect);
+    const bd = ensureBData(qid);
+    const pos = state.order.indexOf(qid);
+    const labelQ = (pos >= 0) ? `Q${pos+1}` : `Q?`;
+    bEditMeta.textContent = `${labelQ} / プレイヤー質問カード（B）  最終更新: ${bd.updatedAt ? new Date(bd.updatedAt).toLocaleString("ja-JP") : "—"}`;
+
+    bTargetSelect.value = bd.targetMember || "";
+    bAskedQuestion.value = bd.askedQuestion || "";
+    bReceivedAnswer.value = bd.receivedAnswer || "";
+    bExtraNotes.value = bd.extraNotes || "";
+
+    const pending = isPendingSave(qid) && !isBCompleteObj(getBData(qid));
+    bForceMsg.style.display = pending ? "block" : "none";
+    bBackBtn.disabled = pending;
+
+    showScreen(bEditScreen);
+  };
+
+  // A画面：入力が変わるたびに自動保存（2回目以降）
+  on(aTargetSelect, "change", scheduleAutoSaveA);
+  on(aAskedQuestion, "input", scheduleAutoSaveA);
+  on(aReceivedAnswer, "input", scheduleAutoSaveA);
+  on(aExtraNotes, "input", scheduleAutoSaveA);
+
+  on(editPlayerCardBtn, "click", () => {
+    persistAnswerFromBox();
+    const { qid } = getCurrentQuestion();
+    const mode = getPlayerCardMode(qid);
+    if(mode === "A") openAEditForQid(qid, "game");
+    else if(mode === "B") openBEditForQid(qid, "game");
+  });
+
+  // 初回確定（強制入力を解除するための保存）
+  on(aSaveBtn, "click", () => {
+    if(editQid == null) return;
+    const target = aTargetSelect.value.trim();
+    const q = (aAskedQuestion.value || "").trim();
+    const ans = (aReceivedAnswer.value || "").trim();
+    if(!target){ alert("【必須】誰に質問したかを選択してください。"); return; }
+    if(!q){ alert("【必須】質問内容を入力してください。"); return; }
+    if(!ans){ alert("【必須】相手の回答メモを入力してください。"); return; }
+
+    updateAData(editQid, {
+      targetMember: aTargetSelect.value,
+      askedQuestion: aAskedQuestion.value,
+      receivedAnswer: aReceivedAnswer.value,
+      extraNotes: aExtraNotes.value || ""
+    });
+
+    setPendingSave(editQid, false);
+    upsertCardSummary(editQid, "A");
+
+    aBackBtn.disabled = false;
+    aForceMsg.style.display = "none";
+    aSaveBtn.style.display = "none";
+    aAutoSaveMsg.textContent = "自動保存：ON（入力すると自動で保存されます）";
+    showAValidityWarn();
+    alert("A) を初回保存しました。以後は入力するだけで自動保存されます。");
+  });
+
+  on(bSaveBtn, "click", () => {
+    if(editQid == null) return;
+    const target = bTargetSelect.value.trim();
+    const q = (bAskedQuestion.value || "").trim();
+    const ans = (bReceivedAnswer.value || "").trim();
+    if(!target){ alert("【必須】誰に質問したかを選択してください。"); return; }
+    if(!q){ alert("【必須】質問内容を入力してください。"); return; }
+    if(!ans){ alert("【必須】相手の回答メモを入力してください。"); return; }
+
+    updateBData(editQid, {
+      targetMember: bTargetSelect.value,
+      askedQuestion: bAskedQuestion.value,
+      receivedAnswer: bReceivedAnswer.value,
+      extraNotes: bExtraNotes.value || ""
+    });
+
+    setPendingSave(editQid, false);
+    upsertCardSummary(editQid, "B");
+
+    bBackBtn.disabled = false;
+    bForceMsg.style.display = "none";
+    alert("B) を保存しました。");
+  });
+
+  const backFromEdit = () => {
+    if(editQid != null && isPendingSave(editQid)){
+      const mode = getPlayerCardMode(editQid);
+      const ok = (mode === "A") ? isACompleteObj(getAData(editQid)) : isBCompleteObj(getBData(editQid));
+      if(!ok){
+        alert("未保存のため戻れません。必須項目を入力して保存してください。");
+        return;
+      }
+      setPendingSave(editQid, false);
+    }
+
+    if(returnAfterEdit === "result"){
+      resultText.textContent = buildResultText();
+      showScreen(resultScreen);
+      return;
+    }
+
+    showScreen(gameScreen);
+    lastDrawShownPos = state.index;
+    renderHeader();
+    renderSideList();
+    enforcePendingOnCurrent();
+  };
+
+  on(aBackBtn, "click", backFromEdit);
+  on(bBackBtn, "click", backFromEdit);
+
+  // ========= 履歴（いつでも確認） =========
+  const isEditPendingHardLock = () => {
+    if(!state) return false;
+    if(currentScreenId !== "aEdit" && currentScreenId !== "bEdit") return false;
+    if(editQid == null) return false;
+    if(!isPendingSave(editQid)) return false;
+    const mode = getPlayerCardMode(editQid);
+    const ok = (mode === "A") ? isACompleteObj(getAData(editQid)) : isBCompleteObj(getBData(editQid));
+    return !ok;
+  };
+
+  const openHistory = () => {
+    if(!state){
+      alert("ゲーム開始後に確認できます。");
+      return;
+    }
+    historyOverlay.classList.add("active");
+    historySearch.value = "";
+    historyFilter.value = "all";
+    renderHistory();
+  };
+  const closeHistory = () => {
+    historyOverlay.classList.remove("active");
+  };
+
+  const stLabel = (st) => st === "answered" ? "回答" : (st === "passed" ? "パス" : "未回答");
+
+  const toSearchBlobForQ = (qid, pos) => {
+    const q = state.questions[qid] ?? "";
+    const a = state.answers[qid] ?? "";
+    let blob = q + "\n" + a;
+    if(isSpecialQid(qid)){
+      const mode = getPlayerCardMode(qid) ?? "";
+      blob += "\n" + mode;
+      if(mode === "A"){
+        const ad = getAData(qid);
+        blob += "\n" + (ad?.targetMember||"") + "\n" + (ad?.askedQuestion||"") + "\n" + (ad?.receivedAnswer||"") + "\n" + (ad?.extraNotes||"");
+      }
+      if(mode === "B"){
+        const bd = getBData(qid);
+        blob += "\n" + (bd?.targetMember||"") + "\n" + (bd?.askedQuestion||"") + "\n" + (bd?.receivedAnswer||"") + "\n" + (bd?.extraNotes||"");
+      }
+    }
+    const mem = state.members[state.turnMember[pos] ?? 0] ?? "";
+    blob += "\n" + mem;
+    return norm(blob);
+  };
+
+  // ★ここを改修：履歴で「質問を選択した時」に、A/B編集画面なら内容を自動反映してそのまま編集可能にする
+  const jumpToIndexFromHistory = (idx) => {
+    if(!state) return;
+
+    const qid = state.order[idx];
+    const special = isSpecialQid(qid);
+    const mode = special ? (getPlayerCardMode(qid) || null) : null;
+
+    // 強制入力中は移動不可（従来仕様）
+    if(isEditPendingHardLock()){
+      alert("A/B入力が未保存のため、履歴からの移動はできません（閲覧のみ可能）。保存してから移動してください。");
+      return;
+    }
+    if(currentScreenId === "game" && guardPendingBeforeLeave()) return;
+
+    // 1) A編集画面で履歴から選んだ場合：選択したQのA内容をフォームへ自動反映
+    if(currentScreenId === "aEdit"){
+      if(special && mode === "A"){
+        closeHistory();
+        const idxNow = state.order.indexOf(qid);
+        if(idxNow >= 0) state.index = idxNow;
+        saveState(state);
+        openAEditForQid(qid, returnAfterEdit);
+        return;
+      }
+      // Aモードでない場合は通常の移動（ゲームへ）
+    }
+
+    // 2) B編集画面で履歴から選んだ場合：選択したQのB内容をフォームへ自動反映
+    if(currentScreenId === "bEdit"){
+      if(special && mode === "B"){
+        closeHistory();
+        const idxNow = state.order.indexOf(qid);
+        if(idxNow >= 0) state.index = idxNow;
+        saveState(state);
+        openBEditForQid(qid, returnAfterEdit);
+        return;
+      }
+      // Bモードでない場合は通常の移動（ゲームへ）
+    }
+
+    // 3) それ以外（ゲーム/結果など）は従来どおり「その質問へ移動」
+    if(currentScreenId === "game"){
+      persistAnswerFromBox();
+    }
+    state.index = idx;
+    saveState(state);
+
+    if(currentScreenId !== "game"){
+      showScreen(gameScreen);
+    }
+    lastDrawShownPos = null;
+    closeHistory();
+    render();
+  };
+
+  const editAFromHistory = (qid) => {
+    if(isEditPendingHardLock()){
+      alert("未保存の強制入力中は、別のA編集へ移動できません。まず現在の必須項目を保存してください。");
+      return;
+    }
+    closeHistory();
+    const ret = (currentScreenId === "result") ? "result" : "game";
+    const idx = state.order.indexOf(qid);
+    if(idx >= 0) state.index = idx;
+    saveState(state);
+    openAEditForQid(qid, ret);
+  };
+
+  const renderHistory = () => {
+    if(!state) return;
+
+    const hardLock = isEditPendingHardLock();
+    if(hardLock){
+      historyBanner.style.display = "block";
+      historyBanner.textContent = "現在、A/B入力が未保存（強制入力）状態です。この状態では履歴の閲覧はできますが、履歴から別の質問へ「移動」はできません。";
+    }else{
+      historyBanner.style.display = "none";
+      historyBanner.textContent = "";
+    }
+
+    const filter = historyFilter.value;
+    const q = norm(historySearch.value || "");
+
+    historyList.innerHTML = "";
+    const total = state.order.length;
+
+    for(let idx=0; idx<total; idx++){
+      const qid = state.order[idx];
+      const special = isSpecialQid(qid);
+      const st = state.status[qid] || "unanswered";
+      const mode = special ? (getPlayerCardMode(qid) || "未選択") : null;
+
+      if(filter === "answered" && st !== "answered") continue;
+      if(filter === "passed" && st !== "passed") continue;
+      if(filter === "unanswered" && st !== "unanswered") continue;
+      if(filter === "special" && !special) continue;
+
+      if(q){
+        const blob = toSearchBlobForQ(qid, idx);
+        if(!blob.includes(q)) continue;
+      }
+
+      const mem = state.members[state.turnMember[idx] ?? 0] ?? "—";
+      const ans = (state.answers[qid] ?? "").trim();
+      const pend = special && isPendingSave(qid) ? "（未保存）" : "";
+      const mark = st === "answered" ? "✅" : (st === "passed" ? "⏭" : "□");
+
+      const wrap = document.createElement("div");
+      wrap.className = "histItem";
+      // ★「質問内容を選択した時」に反映させる：カード全体クリックで移動/反映
+      wrap.addEventListener("click", (e) => {
+        // ボタン操作は従来どおり（重複発火防止）
+        if(e.target && (e.target.tagName === "BUTTON" || e.target.closest("button"))) return;
+        jumpToIndexFromHistory(idx);
+      });
+
+      const top = document.createElement("div");
+      top.className = "histTop";
+
+      const meta = document.createElement("div");
+      meta.className = "histMeta";
+      meta.innerHTML = `
+        <span class="tag">${mark} Q${idx+1}</span>
+        <span class="tag muted">状態: ${escapeHtml(stLabel(st))}</span>
+        <span class="tag muted">回答者: ${escapeHtml(mem)}</span>
+        ${special ? `<span class="tag">🎴 ${escapeHtml(mode)}${escapeHtml(pend)}</span>` : ``}
+      `;
+
+      const btns = document.createElement("div");
+      btns.className = "row";
+
+      const moveBtn = document.createElement("button");
+      moveBtn.type = "button";
+      moveBtn.textContent = "この質問へ移動";
+      moveBtn.disabled = hardLock;
+      moveBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        jumpToIndexFromHistory(idx);
+      });
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.textContent = "コピー";
+      copyBtn.addEventListener("click", async (ev) => {
+        ev.stopPropagation();
+        try{
+          let text = `Q${idx+1}\n【質問内容】\n${state.questions[qid]}\n\n【回答欄】\n${ans || "（空欄）"}\n\n【回答者】${mem}\n【状態】${stLabel(st)}\n`;
+          if(special){
+            text += `\n【プレイヤー質問カード】${mode}${pend}\n`;
+            if(mode === "A"){
+              const ad = getAData(qid);
+              text += `--- A) 入力内容 ---\n対象: ${ad?.targetMember||"（未設定）"}\n質問: ${ad?.askedQuestion||"（未記入）"}\n回答: ${ad?.receivedAnswer||"（未記入）"}\n追記: ${ad?.extraNotes||"（未記入）"}\n`;
+            }
+            if(mode === "B"){
+              const bd = getBData(qid);
+              text += `--- B) 入力内容 ---\n対象: ${bd?.targetMember||"（未設定）"}\n質問: ${bd?.askedQuestion||"（未記入）"}\n回答: ${bd?.receivedAnswer||"（未記入）"}\n追記: ${bd?.extraNotes||"（未記入）"}\n`;
+            }
+          }
+          await navigator.clipboard.writeText(text);
+          alert("コピーしました。");
+        }catch(e){
+          alert("コピーに失敗しました（ブラウザ設定でクリップボードが制限されている可能性があります）。");
+        }
+      });
+
+      btns.appendChild(moveBtn);
+      btns.appendChild(copyBtn);
+
+      if(special && getPlayerCardMode(qid) === "A"){
+        const editABtn = document.createElement("button");
+        editABtn.type = "button";
+        editABtn.className = "warn";
+        editABtn.textContent = "Aを修正/追記";
+        editABtn.disabled = isEditPendingHardLock();
+        editABtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          editAFromHistory(qid);
+        });
+        btns.appendChild(editABtn);
+      }
+
+      top.appendChild(meta);
+      top.appendChild(btns);
+
+      const body = document.createElement("div");
+      body.className = "histBody";
+
+      const boxQ = document.createElement("div");
+      boxQ.className = "histBox";
+      boxQ.innerHTML = `<h5>質問内容（カードの質問文）</h5><div class="histText">${escapeHtml(state.questions[qid] ?? "")}</div>`;
+
+      const boxA = document.createElement("div");
+      boxA.className = "histBox";
+      boxA.innerHTML = `<h5>回答欄（ゲームの記録）</h5><div class="histText">${escapeHtml(ans || "（空欄）")}</div>`;
+
+      body.appendChild(boxQ);
+      body.appendChild(boxA);
+
+      if(special){
+        const modeVal = getPlayerCardMode(qid);
+        if(modeVal === "A"){
+          const ad = getAData(qid) || {};
+          const boxPA = document.createElement("div");
+          boxPA.className = "histBox";
+          boxPA.innerHTML = `<h5>プレイヤーカード A)（誰に／何を聞いたか／回答メモ）</h5>
+            <div class="histText">
+対象: ${escapeHtml(ad.targetMember || "（未設定）")}
+
+答えた質問（実際に聞いた質問）:
+${escapeHtml(ad.askedQuestion || "（未記入）")}
+
+相手の回答メモ:
+${escapeHtml(ad.receivedAnswer || "（未記入）")}
+
+追記:
+${escapeHtml(ad.extraNotes || "（未記入）")}
+            </div>`;
+          body.appendChild(boxPA);
+        }else if(modeVal === "B"){
+          const bd = getBData(qid) || {};
+          const boxPB = document.createElement("div");
+          boxPB.className = "histBox";
+          boxPB.innerHTML = `<h5>プレイヤーカード B)（誰に／何を聞いたか／回答メモ）</h5>
+            <div class="histText">
+対象: ${escapeHtml(bd.targetMember || "（未設定）")}
+
+答えた質問（実際に聞いた質問）:
+${escapeHtml(bd.askedQuestion || "（未記入）")}
+
+相手の回答メモ:
+${escapeHtml(bd.receivedAnswer || "（未記入）")}
+
+追記:
+${escapeHtml(bd.extraNotes || "（未記入）")}
+            </div>`;
+          body.appendChild(boxPB);
+        }
+      }
+
+      wrap.appendChild(top);
+      wrap.appendChild(body);
+      historyList.appendChild(wrap);
+    }
+
+    if(historyList.children.length === 0){
+      historyList.innerHTML = `<div class="small">該当する履歴がありません。</div>`;
+    }
+  };
+
+  on(historyBtn, "click", openHistory);
+  on(historyBtnA, "click", openHistory);
+  on(historyBtnB, "click", openHistory);
+  on(historyBtnR, "click", openHistory);
+  on(historyCloseBtn, "click", closeHistory);
+  on(historyFilter, "change", renderHistory);
+  on(historySearch, "input", renderHistory);
+  on(historyOverlay, "click", (e) => { if(e.target === historyOverlay) closeHistory(); });
+
+  // ========= ボタン =========
+  on(startBtn, "click", () => {
+    const s = initNewState();
+    if(!s) return;
+    showScreen(gameScreen);
+    ensureTurnMember(0);
+    lastDrawShownPos = null;
+    render();
+  });
+
+  on(resumeBtn, "click", () => {
+    const loaded = loadState();
+    if(!loaded){
+      alert("保存データがありません。先に開始してください。");
+      return;
+    }
+    state = loaded;
+
+    shuffleToggle.checked = !!state.shuffle;
+    listToggle.checked = state.list !== false;
+
+    if(state.meta && state.meta.special){
+      specialEnable.checked = !!state.meta.special.enabled;
+      specialCountEl.value = String(state.meta.special.count ?? 0);
+      specialTextEl.value = (state.meta.special.text ?? DEFAULT_SPECIAL_TEXT);
+    }else{
+      specialEnable.checked = true;
+      specialCountEl.value = "15";
+      specialTextEl.value = DEFAULT_SPECIAL_TEXT;
+    }
+    syncSpecialUIEnabled();
+
+    state.playerCardMode = state.playerCardMode || {};
+    state.playerCardA = state.playerCardA || {};
+    state.playerCardB = state.playerCardB || {};
+    state.playerCardPending = state.playerCardPending || {};
+
+    showScreen(gameScreen);
+    lastDrawShownPos = null;
+    render();
+  });
+
+  const resetAll = () => {
+    if(confirm("保存された回答をすべて削除します。よろしいですか？")){
+      clearState();
+      state = null;
+      showScreen(startScreen);
+      resumeBtn.disabled = true;
+    }
+  };
+  on(resetBtn, "click", resetAll);
+  on(resetBtn2, "click", resetAll);
+
+  on(prevBtn, "click", () => {
+    if(guardPendingBeforeLeave()) return;
+    persistAnswerFromBox();
+    state.index = Math.max(0, state.index - 1);
+    saveState(state);
+    lastDrawShownPos = null;
+    render();
+  });
+
+  on(nextBtn, "click", () => {
+    if(guardPendingBeforeLeave()) return;
+    if(answerBox.value.trim().length === 0){
+      alert("空欄のまま「次へ」はできません。（パス or 未回答のまま進む も可）");
+      return;
+    }
+    persistAnswerFromBox();
+    if(state.index < state.order.length - 1){
+      state.index += 1;
+      saveState(state);
+      lastDrawShownPos = null;
+      render();
+    }
+  });
+
+  on(skipBtn, "click", () => {
+    if(guardPendingBeforeLeave()) return;
+    persistAnswerFromBox();
+    if(state.index < state.order.length - 1){
+      state.index += 1;
+      saveState(state);
+      lastDrawShownPos = null;
+      render();
+    }
+  });
+
+  on(passBtn, "click", () => {
+    if(guardPendingBeforeLeave()) return;
+    const { qid } = getCurrentQuestion();
+    state.status[qid] = "passed";
+    if(!(state.answers[qid] ?? "").trim()){
+      state.answers[qid] = "パス：答えたくない";
+    }
+    saveState(state);
+    if(state.index < state.order.length - 1){
+      state.index += 1;
+      saveState(state);
+      lastDrawShownPos = null;
+      render();
+    }
+  });
+
+  on(finishBtn, "click", () => {
+    if(guardPendingBeforeLeave()) return;
+    persistAnswerFromBox();
+    const first = findFirstIncompleteIndex();
+    if(first !== -1){
+      alert("パスまたは未回答が残っています。全問に回答してから完了してください。");
+      state.index = first;
+      saveState(state);
+      lastDrawShownPos = null;
+      showScreen(gameScreen);
+      render();
+      return;
+    }
+    resultText.textContent = buildResultText();
+    showScreen(resultScreen);
+  });
+
+  on(backToGameBtn, "click", () => {
+    showScreen(gameScreen);
+    lastDrawShownPos = null;
+    render();
+  });
+
+  on(downloadBtn, "click", () => downloadText(`answers_${nowStamp()}.txt`, buildResultText()));
+  on(downloadJsonBtn, "click", () => downloadText(`answers_${nowStamp()}.json`, JSON.stringify(state, null, 2)));
+  on(pdfBtn, "click", () => exportPdfByPrint());
+
+  const loaded = loadState();
+  resumeBtn.disabled = !loaded;
+
+  renderMembers();
+});
+</script>
+</body>
+</html>
